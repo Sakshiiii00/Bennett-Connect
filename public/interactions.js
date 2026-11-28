@@ -1,3 +1,6 @@
+import {workspaceThemes,teacherSample} from './workspace.js';
+import {campusRoomIcons} from './chat.js';
+
 export function createWorkspaceActions({state,workspace,api,esc,icon,modal,closeModal,layout,renderPage,loadLive,loadMessages,act,toast,persist,me}) {
   const $ui=(q,r=document)=>r.querySelector(q);
   let inboxLoaded=false, inboxLoading=false;
