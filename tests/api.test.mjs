@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import worker from '../dist/server/index.js';
+const origin='https://bennett-test.example';
+const request=(path,body,headers={})=>worker.fetch(new Request(origin+path,body?{method:'POST',headers:{'Content-Type':'application/json',Origin:origin,...headers},body:JSON.stringify(body)}:undefined),{});
+test('home and application modules are served with correct content types',async()=>{const r=await request('/');assert.equal(r.status,200);assert.match(await r.text(),/Bennett Connect/);assert.match(r.headers.get('Content-Type'),/text\/html/);const js=await request('/app.js');assert.match(js.headers.get('Content-Type'),/javascript/);});
+test('signed-out visitor cannot retrieve campus profiles or messages',async()=>{for(const path of ['/api/profiles','/api/messages?room=00000000-0000-0000-0000-000000000000']){const r=await request(path);assert.equal(r.status,401);assert.match((await r.json()).error,/verified university/);}});
+test('university signup rejects unrelated email domains before external calls',async()=>{const r=await request('/api/auth/signup',{email:'person@gmail.com',password:'long-enough-password'});assert.equal(r.status,400);assert.match((await r.json()).error,/@bennett/);});
+test('cross-origin writes are refused',async()=>{const r=await request('/api/auth/signup',{email:'person@bennett.edu.in',password:'long-enough-password'},{Origin:'https://unrelated.example'});assert.equal(r.status,403);});
+test('assistant is private and status exposes no credentials',async()=>{const r=await request('/api/assistant',{prompt:'hello'});assert.equal(r.status,401);const status=await(await request('/api/status')).json();assert.deepEqual(status,{backend:'supabase',ai:false});});
+test('missing assets return a real 404',async()=>{assert.equal((await request('/nonexistent.svg')).status,404);});

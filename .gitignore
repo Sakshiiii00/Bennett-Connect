@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.artifacts/
+*.log
+*.zip
+.vercel/
+dist/
+BennettConnect_Demo.html

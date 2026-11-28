@@ -1,0 +1,10 @@
+.env*
+.openai/
+.artifacts*
+*.zip
+*.log
+BennettConnect_Demo.html
+docs/
+dist/
+supabase/
+tests/
